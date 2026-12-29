@@ -1,0 +1,7 @@
+/data
+/.git
+/frontend
+/notebooks
+**/__pycache__
+.venv
+.env*
