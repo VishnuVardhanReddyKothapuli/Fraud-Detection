@@ -18,106 +18,98 @@ function setCutoff(value) {
   $('zone').setAttribute('stroke-dasharray', `0 ${100 * value} 100 0`)
   $('cutoff').textContent = value.toFixed(4)
 }
-setCutoff(0.8687)
 
+setCutoff(0.8308)
 let revision = 0
-let selected
+let rates = { USD:1, INR:93.58, EUR:0.93791 }
+let date = '2026-12-29'
+let currency = 'INR'
+
+function updateCurrency() {
+  for (const id of ['amount', 'average']) {
+    if ($(id).value && currency !== $('currency').value) {
+      $(id).value = ($(id).valueAsNumber / rates[currency] * rates[$('currency').value]).toFixed(2)
+    }
+  }
+  currency = $('currency').value
+  $('conversion').textContent = currency === 'USD' ? '' :
+    `Both amounts convert at $1 = ${rates[currency]} ${currency} · ${date}`
+}
+async function loadRates() {
+  try {
+    const data = await (await fetch('/usd-rate')).json()
+    if (revision || !(data.rates.INR > 0 && data.rates.EUR > 0)) return
+    rates = { USD:1, INR:data.rates.INR, EUR:data.rates.EUR }
+    date = data.date
+    updateCurrency()
+  } catch {
+    // Keep the dated fallback if the feed is unavailable.
+  }
+}
+function updateChannel() {
+  const separate = ['grocery','shopping','misc'].includes($('category').value)
+  $('channel').disabled = !separate
+  $('channel').options[0].text = separate ? 'Select type' : 'Not specified'
+  if (!separate) $('channel').value = ''
+}
 function resetResult() {
   revision++
-  for (const button of form.querySelectorAll('[type=button]')) {
-    button.setAttribute('aria-pressed', button === selected)
-  }
   assessment.classList.remove('flagged')
-  $('needle').setAttribute('visibility', 'hidden')
+  $('needle').setAttribute('visibility','hidden')
   $('score').textContent = '—'
   $('decision').textContent = 'Ready to check'
   $('note').textContent = 'Scores in the red zone trigger manual review.'
-  $('context').textContent = selected ? 'Change the amount to test the same simulated purchase.' : 'Using custom features. Check the amount before scoring.'
-  submit.firstChild.textContent = selected ? 'Check example ' : 'Check row '
-}
-// Keep the training currency across switches to avoid repeated rounding.
-let rate = 99.767
-let rateDate = '2026-12-29'
-let euros
-const inRupees = () => $('currency').value === 'INR'
-function showConversion() {
-  $('conversion').hidden = !inRupees()
-  $('conversion').textContent = Number.isFinite(euros)
-    ? `Model input €${euros.toFixed(2)} · €1 = ₹${rate} · ${rateDate}`
-    : ''
-}
-function displayAmount() {
-  $('amount').max = 1e9 * (inRupees() ? rate : 1)
-  $('amount').value = Number.isFinite(euros) ? (inRupees() ? euros * rate : euros).toFixed(2) : ''
-  showConversion()
-}
-$('currency').onchange = displayAmount
-$('amount').oninput = () => {
-  euros = $('amount').valueAsNumber / (inRupees() ? rate : 1)
-  showConversion()
-}
-async function loadRate() {
-  try {
-    const response = await fetch('/rate')
-    const { rates, date } = await response.json()
-    if (inRupees() || !Number.isFinite(rates.INR) || rates.INR <= 0) return
-    rate = rates.INR
-    rateDate = date
-  } catch {
-    // The dated reference rate remains available offline.
-  }
-}
-loadRate()
-
-function example(button, amount, values) {
-  selected = button
-  euros = amount
-  displayAmount()
-  $('values').value = values.join(', ')
-  $('advanced').open = false
-  resetResult()
-}
-$('usual').onclick = event => example(event.currentTarget, 24.95, [1.2,0.1,0.3,0.5,-0.2,0,0.1,0,0.2,-0.1,0.4,0.3,0,0.1,0.2,0,0.1,0,0,0,0,0,0,0,0,0,0,0])
-$('unusual').onclick = event => example(event.currentTarget, 50, [-5,4,-7,6,-2,-2,-6,2,-4,-7,5,-9,0,-10,0,-6,-9,-4,1,0,1,0,0,0,0,0,0,0])
-$('usual').click()
-for (const button of form.querySelectorAll('.samples button')) {
-  button.addEventListener('click', () => form.requestSubmit())
-}
-$('values').onpaste = event => {
-  const row = event.clipboardData.getData('text').trim()
-  if (/[\r\n]/.test(row)) return
-  const fields = row.split(',').map(v => v.trim().replace(/^"|"$/g, ''))
-  if (![28, 30, 31].includes(fields.length) || fields.some(v => !v || !Number.isFinite(Number(v)))) return
-  event.preventDefault()
-  if (fields.length > 28) {
-    euros = Number(fields[29])
-    displayAmount()
-  }
-  $('values').value = (fields.length === 28 ? fields : fields.slice(1, 29)).join(', ')
-  selected = null
-  resetResult()
 }
 form.oninput = event => {
-  if (event.target === $('values')) selected = null
-  if (event.target !== $('currency')) resetResult()
+  if (event.target === $('currency')) updateCurrency()
+  if (event.target === $('category')) updateChannel()
+  resetResult()
 }
+form.onreset = event => {
+  event.preventDefault()
+  resetResult()
+  for (const input of form.querySelectorAll('input,select')) input.value = ''
+  $('currency').value = currency
+  updateCurrency()
+  updateChannel()
+}
+updateCurrency()
+updateChannel()
+loadRates()
+
+function example(amount, category, channel, time, km, average, recent) {
+  resetResult()
+  $('amount').value = (amount * rates[currency]).toFixed(2)
+  $('average').value = (average * rates[currency]).toFixed(2)
+  $('category').value = category
+  updateChannel()
+  $('channel').value = channel
+  $('time').value = time
+  $('km').value = km
+  $('recent').value = recent
+  form.requestSubmit()
+}
+$('usual').onclick = () => example(25,'grocery','_pos','16:00',4,40,2)
+$('unusual').onclick = () => example(990,'shopping','_net','23:00',75,180,7)
+
 form.onsubmit = async event => {
   event.preventDefault()
+  resetResult()
   const current = revision
-  const components = $('values').value.split(',').map(v => v.trim() ? Number(v) : NaN)
-  if (components.length !== 28 || components.some(v => !Number.isFinite(v) || Math.abs(v) > 1000)) {
-    $('advanced').open = true
-    $('values').setCustomValidity('Enter exactly 28 numbers between −1000 and 1000.')
-    $('values').reportValidity()
-    $('values').setCustomValidity('')
-    return
+  const transaction = {
+    amount: $('amount').valueAsNumber / rates[currency],
+    average: $('average').valueAsNumber / rates[currency],
+    hour: Number($('time').value.slice(0,2)),
+    category: $('category').value + $('channel').value,
+    km: $('km').valueAsNumber,
+    recent: $('recent').valueAsNumber
   }
   form.querySelectorAll('button').forEach(button => button.disabled = true)
   submit.firstChild.textContent = 'Checking…'
   try {
     const response = await fetch('/predict', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({amount:euros, components})
+      body:JSON.stringify(transaction)
     })
     if (!response.ok) throw Error()
     const {score, threshold, review} = await response.json()
@@ -128,15 +120,14 @@ form.onsubmit = async event => {
     $('needle').setAttribute('visibility', 'visible')
     assessment.classList.toggle('flagged', review)
     $('decision').textContent = review ? 'Review flagged' : 'Below threshold'
-    $('note').textContent = review ? 'The score meets the cutoff for manual review.' : 'The model did not flag this transaction. Fraud is still possible.'
+    $('note').textContent = review ? 'The model flagged this purchase for manual review.' : 'The model did not flag this transaction. Fraud is still possible.'
   } catch {
     if (current !== revision) return
-    resetResult()
     $('decision').textContent = 'Check unavailable'
-    $('note').textContent = 'Please try again in a moment.'
+    $('note').textContent = 'Check the entered values and try again.'
   } finally {
     form.querySelectorAll('button').forEach(button => button.disabled = false)
-    submit.firstChild.textContent = selected ? 'Check example ' : 'Check row '
+    submit.firstChild.textContent = 'Check transaction '
     if (current === revision && matchMedia('(max-width:780px)').matches) {
       assessment.scrollIntoView({block:'nearest'})
     }

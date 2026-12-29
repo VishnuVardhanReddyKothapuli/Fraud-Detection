@@ -15,30 +15,55 @@
   </div>
   <section>
     <form>
-      <h2>01 / Try a transaction</h2>
-      <p class="intro">Select an example to see how the model scores it.</p>
+      <h2>01 / Purchase details</h2>
+      <p class="intro">Enter your own estimates or start with an example.</p>
       <div class="samples">
-        <button type="button" id="usual">Routine purchase</button>
-        <button type="button" id="unusual">Unusual activity</button>
+        <button type="button" id="usual">Grocery run</button>
+        <button type="button" id="unusual">Late-night shopping</button>
+        <button type="reset">Clear</button>
       </div>
-      <p id="context">Change the amount to test the same simulated purchase.</p>
-      <div class="money">
-        <label for="amount">Amount</label>
-        <select id="currency" aria-label="Currency">
-          <option value="EUR">€ EUR</option>
-          <option value="INR">₹ INR</option>
-        </select>
-        <input type="number" min="0" max="1000000000" step="any" id="amount" required>
+      <div class="fields">
+        <label>Currency
+          <select id="currency"><option value="INR" selected>₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select>
+        </label>
+        <label>Purchase amount
+          <input id="amount" type="number" min="0.01" step="0.01" placeholder="2500" required>
+        </label>
+        <label>Merchant category
+          <select id="category" required>
+            <option value="">Select category</option>
+            <option value="grocery">Groceries</option>
+            <option value="shopping">Shopping</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="food_dining">Dining</option>
+            <option value="gas_transport">Fuel &amp; transport</option>
+            <option value="health_fitness">Health &amp; fitness</option>
+            <option value="home">Home</option>
+            <option value="kids_pets">Kids &amp; pets</option>
+            <option value="personal_care">Personal care</option>
+            <option value="travel">Travel</option>
+            <option value="misc">Other</option>
+          </select>
+        </label>
+        <label>Purchase type
+          <select id="channel" required><option value="">Select type</option><option value="_pos">In person</option><option value="_net">Online</option></select>
+        </label>
+        <label>Local time
+          <input type="time" id="time" required>
+        </label>
+        <label>Distance from home (km)
+          <input id="km" type="number" min="0" max="20040" placeholder="5" required>
+        </label>
+        <label>Average purchase
+          <input id="average" type="number" min="0" step="0.01" placeholder="1500" required>
+        </label>
+        <label>Payments in past 24h
+          <input id="recent" type="number" min="0" max="10000" placeholder="3" required>
+        </label>
       </div>
-      <p id="conversion" aria-live="polite" hidden></p>
-      <button type="submit">Check example <span>→</span></button>
-      <p class="limit">Both examples use simulated data. An amount alone can’t tell you whether a real payment is fraudulent.</p>
-      <details id="advanced">
-        <summary>Use a ULB dataset row</summary>
-        <p id="hint">Paste one CSV row (Time, V1–V28, Amount, optional Class) to fill the amount automatically. Or enter just the 28 comma-separated features. Never enter card numbers or personal details.</p>
-        <label for="values">Anonymized features <small>V1 – V28</small></label>
-        <textarea id="values" rows="3" spellcheck="false" aria-describedby="hint"></textarea>
-      </details>
+      <p>Use the merchant’s distance from home and the average of your last 10 purchases. Exclude this payment from both history fields.</p>
+      <p id="conversion"></p>
+      <button type="submit">Check transaction <span>→</span></button>
     </form>
     <aside aria-live="polite">
       <h2>02 / XGBoost assessment</h2>
@@ -52,12 +77,13 @@
         </g>
         <text x="21" y="182">0</text><text x="311" y="182">1</text>
       </svg>
-      <div class="reading"><span>Score <b id="score">—</b></span><span>Cutoff <b id="cutoff">0.8687</b></span></div>
+      <div class="reading"><span>Score <b id="score">—</b></span><span>Cutoff <b id="cutoff">0.8308</b></span></div>
       <output id="decision">Awaiting analysis</output>
       <p id="note">Scores in the red zone trigger manual review.</p>
+      <p class="limit">Trained on simulated US card purchases. Estimates can change the result. This demo cannot verify a real payment.</p>
     </aside>
   </section>
-  <footer><span>Test precision <b>84.13%</b> &nbsp; / &nbsp; Recall <b>71.62%</b></span>
+  <footer><span>Test precision <b>87.90%</b> &nbsp; / &nbsp; Recall <b>85.36%</b></span>
     <span>Demo only. The score is not a probability of fraud.</span></footer>
 </main>
 <script src="review.js"></script>
