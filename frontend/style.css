@@ -24,10 +24,10 @@ button[aria-pressed=true],button:hover,a:hover { color:var(--blue) }
 button[aria-pressed=true] { border-color:currentColor }
 p,footer { font-size:14px; color:#55555c; margin:9px 0 0 }
 label { font-weight:bold; margin:20px 0 8px }
-.money { justify-content:start; border-bottom:1px solid var(--line); padding-bottom:12px }
-.money span,input { font:32px Georgia,serif }
-.money span { margin-left:auto; color:var(--blue) }
-input { width:52%; padding-left:8px }
+.money { display:flex; align-items:center; border-bottom:1px solid var(--line); padding:12px 0; gap:12px }
+.money label { margin:0 auto 0 0 }
+select { color:var(--blue); background:transparent; border:0; font:bold 16px Arial,sans-serif; cursor:pointer; padding:9px 0 }
+input { width:47%; min-width:0; font:clamp(22px,5vw,32px) Georgia,serif }
 small { font-size:12px }
 textarea { display:block; width:100%; border:1px solid #aaa9a2; background:#fffefa; padding:12px; resize:vertical; font:15px/1.55 'Courier New',monospace }
 :focus-visible { outline:2px solid var(--blue); outline-offset:3px }

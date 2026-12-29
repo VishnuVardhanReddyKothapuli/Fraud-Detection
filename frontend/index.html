@@ -21,7 +21,15 @@
         <button type="button" id="unusual">Unusual activity</button>
       </div>
       <p>Choose a synthetic example or edit the values below.</p>
-      <label class="money">Amount <span>€</span><input aria-label="Amount in euros" type="number" min="0" max="1000000000" step="any" id="amount" required></label>
+      <div class="money">
+        <label for="amount">Amount</label>
+        <select id="currency" aria-label="Currency">
+          <option value="EUR">€ EUR</option>
+          <option value="INR">₹ INR</option>
+        </select>
+        <input type="number" min="0" max="1000000000" step="any" id="amount" required>
+      </div>
+      <p id="conversion" aria-live="polite" hidden></p>
       <label for="values">Anonymized features <small>V1 – V28</small></label>
       <textarea id="values" rows="3" required spellcheck="false" aria-describedby="hint"></textarea>
       <p id="hint">Enter 28 comma-separated values in ULB dataset order.</p>

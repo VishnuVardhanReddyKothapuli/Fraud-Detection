@@ -32,15 +32,52 @@ function resetResult(selected) {
   $('decision').textContent = 'Awaiting analysis'
   $('note').textContent = 'Scores in the red zone trigger manual review.'
 }
+// Keep the training currency across switches to avoid repeated rounding.
+let rate = 99.767
+let rateDate = '2026-12-29'
+let euros
+const inRupees = () => $('currency').value === 'INR'
+function showConversion() {
+  $('conversion').hidden = !inRupees()
+  $('conversion').textContent = Number.isFinite(euros)
+    ? `Model input €${euros.toFixed(2)} · €1 = ₹${rate} · ${rateDate}`
+    : ''
+}
+function displayAmount() {
+  $('amount').max = 1e9 * (inRupees() ? rate : 1)
+  $('amount').value = Number.isFinite(euros) ? (inRupees() ? euros * rate : euros).toFixed(2) : ''
+  showConversion()
+}
+$('currency').onchange = displayAmount
+$('amount').oninput = () => {
+  euros = $('amount').valueAsNumber / (inRupees() ? rate : 1)
+  showConversion()
+}
+async function loadRate() {
+  try {
+    const response = await fetch('/rate')
+    const { rates, date } = await response.json()
+    if (inRupees() || !Number.isFinite(rates.INR) || rates.INR <= 0) return
+    rate = rates.INR
+    rateDate = date
+  } catch {
+    // The dated reference rate remains available offline.
+  }
+}
+loadRate()
+
 function example(button, amount, values) {
-  $('amount').value = amount
+  euros = amount
+  displayAmount()
   $('values').value = values.join(', ')
   resetResult(button)
 }
 $('usual').onclick = event => example(event.currentTarget, 24.95, [1.2,0.1,0.3,0.5,-0.2,0,0.1,0,0.2,-0.1,0.4,0.3,0,0.1,0.2,0,0.1,0,0,0,0,0,0,0,0,0,0,0])
 $('unusual').onclick = event => example(event.currentTarget, 50, [-5,4,-7,6,-2,-2,-6,2,-4,-7,5,-9,0,-10,0,-6,-9,-4,1,0,1,0,0,0,0,0,0,0])
 $('usual').click()
-form.oninput = () => resetResult()
+form.oninput = event => {
+  if (event.target !== $('currency')) resetResult()
+}
 form.onsubmit = async event => {
   event.preventDefault()
   const current = revision
@@ -56,7 +93,7 @@ form.onsubmit = async event => {
   try {
     const response = await fetch('/predict', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({amount:$('amount').valueAsNumber, components})
+      body:JSON.stringify({amount:euros, components})
     })
     if (!response.ok) throw Error()
     const {score, threshold, review} = await response.json()

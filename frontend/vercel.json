@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/rate", "destination": "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=INR" },
     { "source": "/predict", "destination": "https://fraud-api-production-2e599cd1.up.railway.app/predict" }
   ]
 }
