@@ -1,38 +1,40 @@
-# Credit card fraud detection
+# Card fraud detection with XGBoost
 
 [Try the demo](https://card-review-xgb.vercel.app) · [API docs](https://fraud-api-production-2e599cd1.up.railway.app/docs) · [Training notebook](notebooks/fraud_detection.ipynb)
 
-Select **Routine purchase** or **Unusual activity** to score a simulated transaction immediately. Change the amount in INR or EUR and select **Check example** to try another amount with the same features.
+Choose **Grocery run** or **Late-night shopping** for an instant example. To try your own scenario, enter the purchase amount, merchant category, time and distance from home to the merchant. For groceries, shopping and other purchases, choose online or in person. The dataset combines both channels for the remaining categories.
 
-For custom inputs, open **Use a ULB dataset row** and paste one transaction from creditcard.csv without the header. The app extracts V1–V28 and the euro amount, ignoring Time and Class. Select **Check row**. Use only anonymized data.
+Enter the average of up to 10 previous purchases and the number of earlier payments in the last 24 hours. Exclude the current payment. Use zero for both if there is no history. INR is the default. The app converts both amounts to USD using the displayed reference rate. EUR and USD are also available.
 
-XGBoost needs all 28 anonymized features. A receipt or bank statement alone cannot supply them. The score is not a calibrated probability.
+This demo uses synthetic US purchases. The score is not a fraud probability. Currency conversion does not validate the model for Indian payments. Avoid entering personal or card details.
 
-## Test results
+## Held-out test results
 
-The last 55,135 distinct transactions contained 74 frauds. The model flagged 63 transactions, catching 53 frauds and missing 21. Ten legitimate transactions were flagged and 55,051 passed.
+Of 555,719 purchases, 2,145 were simulated frauds. The model caught 1,831 and missed 314. It flagged 252 legitimate purchases and correctly passed 553,322.
 
 | Metric | Result |
 | --- | ---: |
-| Fraud precision | 84.13% |
-| Fraud recall | 71.62% |
-| Fraud F1 | 0.7737 |
-| Average precision | 0.7799 |
-| ROC AUC | 0.9855 |
-| Accuracy | 99.9438% |
-| False positive rate | 0.0182% |
-| Review threshold | 0.868718 |
-| Validation F1 | 0.8317 |
+| Fraud precision | 87.90% |
+| Fraud recall | 85.36% |
+| Fraud F1 | 0.8661 |
+| Average precision | 0.9284 |
+| ROC AUC | 0.9986 |
+| Accuracy | 99.8981% |
+| Balanced accuracy | 92.66% |
+| False positive rate | 0.0455% |
+| Review threshold | 0.830802 |
+| Validation F1 | 0.9045 |
 
-## Data and leakage checks
+## Data and evaluation
 
-[Kaggle's ULB credit card fraud dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) contains 284,807 transactions from two days in 2013. There were no missing values. We kept the first occurrence of each input vector, removing 9,144 repeats including 1,081 exact duplicate rows. This can also remove genuine repeat purchases.
+[Kaggle card transactions](https://www.kaggle.com/datasets/kartik2112/fraud-detection) contains 1,852,394 simulated payments with unique transaction IDs and no missing values in the selected columns.
 
-The notebook orders transactions by time and keeps equal timestamps together. Training used 165,398 rows. Validation used 55,130 rows for early stopping and threshold selection by fraud F1. Neither Time nor Class enters the model. The final period was reserved for evaluation.
+- Training used 1,097,693 payments before April 2020. Validation used the next 198,982 for early stopping and threshold selection by fraud F1. The original test file starts June 21, 2020.
+- History uses only earlier payments on the same card, excluding timestamp ties. Earlier test purchases can inform subsequent history without their labels. Card numbers, transaction IDs, coordinates and fraud labels never enter the model as predictors.
+- The model uses hour, category, rounded distance in km, amount, previous average, recent count and amount divided by the previous average with a $1 denominator floor.
+- The split measures later transactions from the same simulator. Results may differ for new customers, real purchases, estimated inputs and distances beyond the simulated range.
 
-The original PCA transform and card identities are unavailable, so we cannot audit the transform or rule out cardholder overlap. Results describe this short historical sample only.
-
-## Run locally
+## Run and retrain
 
 Use Python 3.12 in a virtual environment. The saved model is included.
 
@@ -41,12 +43,8 @@ python -m pip install -r requirements.txt
 python -m uvicorn app:app --reload
 ~~~
 
-Open http://localhost:8000/docs to test the API. For the frontend, run the Vercel CLI with `vercel dev` in `frontend/`. Its rewrite points to the hosted API.
+Open http://localhost:8000/docs to test the API. The frontend runs with `vercel dev` from `frontend/` and uses the hosted API by default.
 
-## Retrain
+To retrain, place `fraudTrain.csv` and `fraudTest.csv` in `data/`. Install pandas 2.3.3, scikit-learn 1.8.0 and Jupyter alongside the API requirements. Run the notebook from `notebooks/` in order. It saves the model, category order and threshold in `model/fraud.ubj` (899,866 bytes). Restart the API after retraining.
 
-Download and extract `creditcard.csv` into `data/`. Install pandas 2.3.3, scikit-learn 1.8.0 and Jupyter alongside the API requirements. Run the notebook from `notebooks/` in order. It saves the threshold inside `model/fraud.ubj` (307,459 bytes). Restart the API after retraining.
-
-## Deployment
-
-Vercel serves `frontend/` from main. Railway runs FastAPI using the root Dockerfile and CPU-only XGBoost. The Railway deployment was uploaded manually. To update it, run `railway up --service fraud-api --environment production` from the repo root after linking the Railway project. Keep the 150.8 MB CSV and the archive out of Git and deployment uploads.
+Vercel serves `frontend/` from main. Railway runs FastAPI with the root Dockerfile and CPU-only XGBoost. Redeploy manually with `railway up --service fraud-api --environment production` after linking the Railway project. Keep the CSV files and archive out of Git and deployments.
