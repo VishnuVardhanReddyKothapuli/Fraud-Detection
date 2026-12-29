@@ -17,6 +17,10 @@ aside { padding-left:10% }
 h2,small,.reading,.dial text { font:13px/1.4 'Courier New',monospace; text-transform:uppercase; letter-spacing:.06em }
 h2 { font-weight:bold; margin:0 0 20px; color:var(--blue) }
 .samples { display:flex; gap:24px; border-bottom:1px solid var(--line) }
+.intro { color:var(--ink); font-size:17px; margin-bottom:10px }
+.limit { margin:16px 0 }
+details { border-top:1px solid var(--line); padding-top:14px }
+summary { color:var(--blue); cursor:pointer; font-size:15px; font-weight:bold }
 button,input,textarea { font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0 }
 button { cursor:pointer; font-weight:bold }
 .samples button { padding:8px 0 10px; border-bottom:3px solid transparent; margin-bottom:-1px }

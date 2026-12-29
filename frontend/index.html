@@ -15,12 +15,13 @@
   </div>
   <section>
     <form>
-      <h2>01 / Transaction details</h2>
+      <h2>01 / Try a transaction</h2>
+      <p class="intro">Select an example to see how the model scores it.</p>
       <div class="samples">
         <button type="button" id="usual">Routine purchase</button>
         <button type="button" id="unusual">Unusual activity</button>
       </div>
-      <p>Choose a synthetic example or edit the values below.</p>
+      <p id="context">Change the amount to test the same simulated purchase.</p>
       <div class="money">
         <label for="amount">Amount</label>
         <select id="currency" aria-label="Currency">
@@ -30,10 +31,14 @@
         <input type="number" min="0" max="1000000000" step="any" id="amount" required>
       </div>
       <p id="conversion" aria-live="polite" hidden></p>
-      <label for="values">Anonymized features <small>V1 – V28</small></label>
-      <textarea id="values" rows="3" required spellcheck="false" aria-describedby="hint"></textarea>
-      <p id="hint">Enter 28 comma-separated values in ULB dataset order.</p>
-      <button type="submit">Run analysis <span>→</span></button>
+      <button type="submit">Check example <span>→</span></button>
+      <p class="limit">Both examples use simulated data. An amount alone can’t tell you whether a real payment is fraudulent.</p>
+      <details id="advanced">
+        <summary>Use a ULB dataset row</summary>
+        <p id="hint">Paste one CSV row (Time, V1–V28, Amount, optional Class) to fill the amount automatically. Or enter just the 28 comma-separated features. Never enter card numbers or personal details.</p>
+        <label for="values">Anonymized features <small>V1 – V28</small></label>
+        <textarea id="values" rows="3" spellcheck="false" aria-describedby="hint"></textarea>
+      </details>
     </form>
     <aside aria-live="polite">
       <h2>02 / XGBoost assessment</h2>

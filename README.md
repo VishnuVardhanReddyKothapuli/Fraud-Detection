@@ -2,7 +2,11 @@
 
 [Try the demo](https://card-review-xgb.vercel.app) · [API docs](https://fraud-api-production-2e599cd1.up.railway.app/docs) · [Training notebook](notebooks/fraud_detection.ipynb)
 
-XGBoost flags transactions for manual review using the amount and 28 anonymized features. Try the two synthetic examples or paste V1 through V28 in order. Use only anonymized data. The score is not a calibrated probability.
+Select **Routine purchase** or **Unusual activity** to score a simulated transaction immediately. Change the amount in INR or EUR and select **Check example** to try another amount with the same features.
+
+For custom inputs, open **Use a ULB dataset row** and paste one transaction from creditcard.csv without the header. The app extracts V1–V28 and the euro amount, ignoring Time and Class. Select **Check row**. Use only anonymized data.
+
+XGBoost needs all 28 anonymized features. A receipt or bank statement alone cannot supply them. The score is not a calibrated probability.
 
 ## Test results
 

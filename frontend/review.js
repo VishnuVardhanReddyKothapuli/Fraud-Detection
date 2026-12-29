@@ -21,7 +21,8 @@ function setCutoff(value) {
 setCutoff(0.8687)
 
 let revision = 0
-function resetResult(selected) {
+let selected
+function resetResult() {
   revision++
   for (const button of form.querySelectorAll('[type=button]')) {
     button.setAttribute('aria-pressed', button === selected)
@@ -29,8 +30,10 @@ function resetResult(selected) {
   assessment.classList.remove('flagged')
   $('needle').setAttribute('visibility', 'hidden')
   $('score').textContent = '—'
-  $('decision').textContent = 'Awaiting analysis'
+  $('decision').textContent = 'Ready to check'
   $('note').textContent = 'Scores in the red zone trigger manual review.'
+  $('context').textContent = selected ? 'Change the amount to test the same simulated purchase.' : 'Using custom features. Check the amount before scoring.'
+  submit.firstChild.textContent = selected ? 'Check example ' : 'Check row '
 }
 // Keep the training currency across switches to avoid repeated rounding.
 let rate = 99.767
@@ -67,15 +70,35 @@ async function loadRate() {
 loadRate()
 
 function example(button, amount, values) {
+  selected = button
   euros = amount
   displayAmount()
   $('values').value = values.join(', ')
-  resetResult(button)
+  $('advanced').open = false
+  resetResult()
 }
 $('usual').onclick = event => example(event.currentTarget, 24.95, [1.2,0.1,0.3,0.5,-0.2,0,0.1,0,0.2,-0.1,0.4,0.3,0,0.1,0.2,0,0.1,0,0,0,0,0,0,0,0,0,0,0])
 $('unusual').onclick = event => example(event.currentTarget, 50, [-5,4,-7,6,-2,-2,-6,2,-4,-7,5,-9,0,-10,0,-6,-9,-4,1,0,1,0,0,0,0,0,0,0])
 $('usual').click()
+for (const button of form.querySelectorAll('.samples button')) {
+  button.addEventListener('click', () => form.requestSubmit())
+}
+$('values').onpaste = event => {
+  const row = event.clipboardData.getData('text').trim()
+  if (/[\r\n]/.test(row)) return
+  const fields = row.split(',').map(v => v.trim().replace(/^"|"$/g, ''))
+  if (![28, 30, 31].includes(fields.length) || fields.some(v => !v || !Number.isFinite(Number(v)))) return
+  event.preventDefault()
+  if (fields.length > 28) {
+    euros = Number(fields[29])
+    displayAmount()
+  }
+  $('values').value = (fields.length === 28 ? fields : fields.slice(1, 29)).join(', ')
+  selected = null
+  resetResult()
+}
 form.oninput = event => {
+  if (event.target === $('values')) selected = null
   if (event.target !== $('currency')) resetResult()
 }
 form.onsubmit = async event => {
@@ -83,12 +106,13 @@ form.onsubmit = async event => {
   const current = revision
   const components = $('values').value.split(',').map(v => v.trim() ? Number(v) : NaN)
   if (components.length !== 28 || components.some(v => !Number.isFinite(v) || Math.abs(v) > 1000)) {
+    $('advanced').open = true
     $('values').setCustomValidity('Enter exactly 28 numbers between −1000 and 1000.')
     $('values').reportValidity()
     $('values').setCustomValidity('')
     return
   }
-  submit.disabled = true
+  form.querySelectorAll('button').forEach(button => button.disabled = true)
   submit.firstChild.textContent = 'Checking…'
   try {
     const response = await fetch('/predict', {
@@ -111,8 +135,8 @@ form.onsubmit = async event => {
     $('decision').textContent = 'Check unavailable'
     $('note').textContent = 'Please try again in a moment.'
   } finally {
-    submit.disabled = false
-    submit.firstChild.textContent = 'Run analysis '
+    form.querySelectorAll('button').forEach(button => button.disabled = false)
+    submit.firstChild.textContent = selected ? 'Check example ' : 'Check row '
     if (current === revision && matchMedia('(max-width:780px)').matches) {
       assessment.scrollIntoView({block:'nearest'})
     }
