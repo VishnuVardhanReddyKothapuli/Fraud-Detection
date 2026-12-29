@@ -1,0 +1,58 @@
+* { box-sizing: border-box }
+:root { --blue:#243fcc; --line:#c9c7bf; --ink:#19191e; --paper:#f8f7f1 }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 Arial,sans-serif }
+main { width:min(1080px,90%); margin:0 auto }
+header,footer,.title,.reading,label,button[type=submit] { display:flex; align-items:center; justify-content:space-between }
+header { padding:24px 0 18px; border-bottom:1px solid }
+header b { display:flex; align-items:center; gap:13px; letter-spacing:-.03em; font-size:19px }
+i { width:28px; height:22px; transform:skew(-22deg); background:repeating-linear-gradient(90deg,var(--blue) 0 5px,transparent 5px 9px); margin-left:4px }
+a { color:inherit; text-underline-offset:4px; font-size:14px }
+.title { overflow:hidden; position:relative; padding:32px 0 }
+h1,output { font:normal clamp(50px,7vw,90px)/1.06 Georgia,serif; letter-spacing:-.06em; margin:0 }
+#engraving { width:30%; position:absolute; right:0; color:var(--blue); z-index:-1 }
+section { display:grid; grid-template-columns:54% 46%; border-block:2px solid }
+form,aside { min-width:0; padding:28px 0 32px }
+form { padding-right:9%; border-right:1px solid var(--line) }
+aside { padding-left:10% }
+h2,small,.reading,.dial text { font:13px/1.4 'Courier New',monospace; text-transform:uppercase; letter-spacing:.06em }
+h2 { font-weight:bold; margin:0 0 20px; color:var(--blue) }
+.samples { display:flex; gap:24px; border-bottom:1px solid var(--line) }
+button,input,textarea { font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0 }
+button { cursor:pointer; font-weight:bold }
+.samples button { padding:8px 0 10px; border-bottom:3px solid transparent; margin-bottom:-1px }
+button[aria-pressed=true],button:hover,a:hover { color:var(--blue) }
+button[aria-pressed=true] { border-color:currentColor }
+p,footer { font-size:14px; color:#55555c; margin:9px 0 0 }
+label { font-weight:bold; margin:20px 0 8px }
+.money { justify-content:start; border-bottom:1px solid var(--line); padding-bottom:12px }
+.money span,input { font:32px Georgia,serif }
+.money span { margin-left:auto; color:var(--blue) }
+input { width:52%; padding-left:8px }
+small { font-size:12px }
+textarea { display:block; width:100%; border:1px solid #aaa9a2; background:#fffefa; padding:12px; resize:vertical; font:15px/1.55 'Courier New',monospace }
+:focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+button[type=submit] { background:var(--blue); color:white; width:100%; padding:13px 20px; margin-top:24px }
+button[type=submit]:hover { background:#1d309f }
+button[type=submit] span { font-size:25px; line-height:1 }
+button:disabled { opacity:.65 }
+.dial { display:block; width:min(90%,340px); margin:22px auto; color:var(--blue) }
+.reading { border-block:1px solid var(--line); padding:13px 0 }
+.reading b { font-size:17px; letter-spacing:0 }
+output { display:block; font-size:clamp(32px,3.5vw,46px); margin-top:26px }
+aside.flagged output,aside.flagged .dial { color:#b53918 }
+footer { padding:10px 0 24px; gap:10px; flex-wrap:wrap }
+footer b { color:var(--ink) }
+@media(max-width:780px) {
+  section { display:block }
+  form,aside { padding:22px 0; border:0 }
+  aside { border-top:1px solid }
+  header b { font-size:16px; gap:9px }
+  header a,.reading { font-size:12px }
+  .title { padding:22px 0 }
+  h1 { font-size:clamp(40px,10vw,60px); max-width:65% }
+  #engraving { width:34%; right:0 }
+  .samples { gap:16px; font-size:14px }
+  textarea { font-size:16px; height:130px }
+  .dial { width:min(86%,290px) }
+  footer { font-size:13px }
+}
