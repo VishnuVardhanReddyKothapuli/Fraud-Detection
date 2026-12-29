@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/predict", "destination": "https://fraud-api-production-2e599cd1.up.railway.app/predict" }
+  ]
+}
