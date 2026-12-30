@@ -26,10 +26,10 @@
         <label>Currency
           <select id="currency"><option value="INR" selected>₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select>
         </label>
-        <label>Purchase amount
+        <label>Transaction Amount
           <input id="amount" type="number" min="0.01" step="0.01" placeholder="2500" required>
         </label>
-        <label>Merchant category
+        <label>Merchant Category
           <select id="category" required>
             <option value="">Select category</option>
             <option value="grocery">Groceries</option>
@@ -45,19 +45,19 @@
             <option value="misc">Other</option>
           </select>
         </label>
-        <label>Purchase type
+        <label>Transaction Channel
           <select id="channel" required><option value="">Select type</option><option value="_pos">In person</option><option value="_net">Online</option></select>
         </label>
-        <label>Local time
+        <label>Transaction Time
           <input type="time" id="time" required>
         </label>
-        <label>Distance from home (km)
+        <label>Distance from Home to Merchant (km)
           <input id="km" type="number" min="0" max="20040" placeholder="5" required>
         </label>
-        <label>Average purchase
+        <label>Average of Last 10 Transactions
           <input id="average" type="number" min="0" step="0.01" placeholder="1500" required>
         </label>
-        <label>Payments in past 24h
+        <label>Previous Transactions in Last 24 Hours
           <input id="recent" type="number" min="0" max="10000" placeholder="3" required>
         </label>
       </div>
